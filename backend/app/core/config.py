@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     ai_provider: str = "mock"
     google_cloud_project: str | None = None
     google_cloud_location: str | None = None
+    vertex_ai_location: str = "global"
+    vertex_ai_model: str = "gemini-3.5-flash"
 
     # PostgreSQL / Cloud SQL Production specific config
     db_pass: str | None = None

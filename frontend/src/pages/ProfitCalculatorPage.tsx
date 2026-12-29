@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -51,7 +52,7 @@ export function ProfitCalculatorPage() {
         throw new Error('Selling price is too high.');
       }
 
-      const res = await fetch(`${env.apiBaseUrl}/api/profit/calculate`, {
+      const res = await apiFetch(`${env.apiBaseUrl}/api/profit/calculate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -86,7 +87,7 @@ export function ProfitCalculatorPage() {
         payload[key] = formData[key] === '' ? 0 : Number(formData[key]);
       }
       
-      const res = await fetch(`${env.apiBaseUrl}/api/profit/recommendations`, {
+      const res = await apiFetch(`${env.apiBaseUrl}/api/profit/recommendations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

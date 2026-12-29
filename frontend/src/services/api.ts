@@ -23,10 +23,19 @@ export class ApiClientError extends Error {
   }
 }
 
-let activeBusinessId: string | null = null;
+let activeBusinessId: string | null = typeof window !== 'undefined' ? localStorage.getItem('dukaanboost_active_business_id') : null;
+
+export const getActiveBusinessId = () => activeBusinessId;
 
 export const setActiveBusinessId = (id: string | null) => {
   activeBusinessId = id;
+  if (typeof window !== 'undefined') {
+    if (id) {
+      localStorage.setItem('dukaanboost_active_business_id', id);
+    } else {
+      localStorage.removeItem('dukaanboost_active_business_id');
+    }
+  }
 };
 
 async function getAuthToken(): Promise<string | null> {

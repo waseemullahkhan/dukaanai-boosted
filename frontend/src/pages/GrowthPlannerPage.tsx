@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,7 @@ export function GrowthPlannerPage() {
     setTaskState(null);
     try {
       const token = await getAuth().currentUser?.getIdToken();
-      const res = await fetch(`${env.apiBaseUrl}/api/agents/task`, {
+      const res = await apiFetch(`${env.apiBaseUrl}/api/agents/task`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -53,7 +54,7 @@ export function GrowthPlannerPage() {
     const connectStream = async () => {
       try {
         const token = await getAuth().currentUser?.getIdToken();
-        const response = await fetch(`${env.apiBaseUrl}/api/agents/task/${taskId}/stream`, {
+        const response = await apiFetch(`${env.apiBaseUrl}/api/agents/task/${taskId}/stream`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'X-Business-ID': membership.business_id,

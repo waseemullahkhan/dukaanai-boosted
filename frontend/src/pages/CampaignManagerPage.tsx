@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +27,7 @@ export function CampaignManagerPage() {
   const fetchCampaigns = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${env.apiBaseUrl}/api/campaigns`);
+      const res = await apiFetch(`${env.apiBaseUrl}/api/campaigns`);
       const data = await res.json();
       setCampaigns(data.data || []);
     } catch (error) {

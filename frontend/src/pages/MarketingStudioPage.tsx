@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,7 @@ export function MarketingStudioPage() {
   const generateCopy = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${env.apiBaseUrl}/api/ai/marketing-content`, {
+      const res = await apiFetch(`${env.apiBaseUrl}/api/ai/marketing-content`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),

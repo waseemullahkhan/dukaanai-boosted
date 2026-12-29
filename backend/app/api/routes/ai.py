@@ -71,9 +71,7 @@ def generate_growth_advice(request: Request, req: GrowthAdviceRequest, provider:
 def run_market_research(request: Request, req: MarketResearchRequest, provider: AIProvider = Depends(provider_dependency), business_id: str = Depends(get_current_business)):
     try:
         from app.agents.tools import AgentTools
-        # We need db for AgentTools? Not strictly if we just use AI provider for these tools
-        # Actually AgentTools requires db in its constructor, but we don't use it in research tools.
-        tools = AgentTools(db=None, ai_provider=provider)
+        tools = AgentTools(db=None, business_id=business_id, ai_provider=provider)
         
         info = tools.search_market_information(req.query)
         trends = tools.analyze_market_trends(req.query)

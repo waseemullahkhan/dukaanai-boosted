@@ -1,5 +1,7 @@
 import logging
 import os
+import time
+import random
 from abc import ABC, abstractmethod
 from google import genai
 from google.genai import types
@@ -80,27 +82,50 @@ class MockAIProvider(AIProvider):
         }
 
 class VertexAIProvider(AIProvider):
-    def __init__(self, project: str, location: str):
-        if not project or not location:
-            raise ValueError("Vertex AI requires GOOGLE_CLOUD_PROJECT and GOOGLE_CLOUD_LOCATION to be set.")
+    def __init__(self, project: str, location: str = "global"):
+        if not project:
+            raise ValueError("Vertex AI requires GOOGLE_CLOUD_PROJECT to be set.")
+        # Default to 'global' endpoint to maximize quota availability and eliminate regional rate limit constraints
+        self.location = location if location else "global"
         self.client = genai.Client(
             vertexai=True, 
             project=project, 
-            location=location, 
-            http_options={'timeout': 30.0}
+            location=self.location, 
+            http_options=types.HttpOptions(timeout=120000)
         )
-        self.model_name = "gemini-1.5-flash"
+        self.model_name = os.getenv("VERTEX_AI_MODEL", "gemini-3.5-flash")
+        logger.info(f"Initialized VertexAIProvider with project={project}, location={self.location}, model={self.model_name}")
         
     @property
     def is_mock(self) -> bool: return False
+
+    def _call_with_retry(self, func, *args, **kwargs):
+        max_retries = 4
+        base_delay = 2.0
+        for attempt in range(max_retries):
+            try:
+                return func(*args, **kwargs)
+            except APIError as e:
+                logger.warning(f"Vertex AI API Error (code={getattr(e, 'code', 'unknown')}) on attempt {attempt + 1}/{max_retries}: {e}")
+                if attempt < max_retries - 1:
+                    sleep_time = base_delay * (2 ** attempt) + random.uniform(0.1, 1.5)
+                    time.sleep(sleep_time)
+                else:
+                    raise RuntimeError(f"Vertex AI API Error after {max_retries} attempts: {e}")
+            except Exception as e:
+                logger.error(f"Vertex AI Unexpected Error on attempt {attempt + 1}/{max_retries}: {e}")
+                if attempt < max_retries - 1:
+                    sleep_time = base_delay * (2 ** attempt) + random.uniform(0.1, 1.5)
+                    time.sleep(sleep_time)
+                else:
+                    raise RuntimeError(f"Unexpected Vertex AI Error: {e}")
 
     def generate_text(self, prompt: str) -> str:
         return self._call_gemini(prompt)
 
     def generate_research(self, prompt: str) -> dict:
-        try:
-            # Call with Google Search grounding enabled
-            response = self.client.models.generate_content(
+        def _do_grounded_call():
+            return self.client.models.generate_content(
                 model=self.model_name,
                 contents=prompt,
                 config=types.GenerateContentConfig(
@@ -108,8 +133,21 @@ class VertexAIProvider(AIProvider):
                 )
             )
 
+        def _do_plain_call():
+            return self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt,
+            )
+
+        try:
+            try:
+                response = self._call_with_retry(_do_grounded_call)
+            except Exception as ge:
+                logger.warning(f"Grounded search generation failed on global endpoint ({ge}), falling back to plain generation...")
+                response = self._call_with_retry(_do_plain_call)
+
             sources = []
-            evidence_classification = "AI_ANALYSIS" # Default if no grounding is found
+            evidence_classification = "AI_ANALYSIS"
 
             if response.candidates and len(response.candidates) > 0:
                 candidate = response.candidates[0]
@@ -123,7 +161,7 @@ class VertexAIProvider(AIProvider):
                                 sources.append({
                                     "title": getattr(chunk.web, "title", "Unknown Source"),
                                     "url": getattr(chunk.web, "uri", ""),
-                                    "timestamp": "Now"  # The API doesn't always provide a clear timestamp, we could use datetime.now
+                                    "timestamp": "Now"
                                 })
 
             return {
@@ -133,26 +171,18 @@ class VertexAIProvider(AIProvider):
                 "is_mock": False
             }
 
-        except APIError as e:
-            logger.error(f"Vertex AI API Error in generate_research: {e}")
-            raise RuntimeError(f"Vertex AI API Error: {e}")
         except Exception as e:
-            logger.error(f"Vertex AI Unexpected Error in generate_research: {e}")
-            raise RuntimeError(f"Unexpected Vertex AI Error: {e}")
+            logger.error(f"Vertex AI Error in generate_research: {e}")
+            raise RuntimeError(f"Vertex AI Error: {e}")
 
     def _call_gemini(self, prompt: str) -> str:
-        try:
+        def _do_call():
             response = self.client.models.generate_content(
                 model=self.model_name,
                 contents=prompt,
             )
             return response.text
-        except APIError as e:
-            logger.error(f"Vertex AI API Error: {e}")
-            raise RuntimeError(f"Vertex AI API Error: {e}")
-        except Exception as e:
-            logger.error(f"Vertex AI Unexpected Error: {e}")
-            raise RuntimeError(f"Unexpected Vertex AI Error: {e}")
+        return self._call_with_retry(_do_call)
 
     def generate_product_description(self, name: str, category: str, features: list, tone: str) -> dict:
         prompt = f"Write a {tone} product description for '{name}' (Category: {category}). Features: {', '.join(features)}. Output plain text only."
@@ -164,20 +194,20 @@ class VertexAIProvider(AIProvider):
         raw_text = self._call_gemini(prompt)
         return {
             "seo_title": f"{product_name} - Optimized",
-            "seo_description": raw_text[:150],
-            "keywords": ["vertex", "seo"],
-            "presentation_improvements": ["Vertex: Check lighting", "Vertex: Highlight benefits"],
+            "seo_description": raw_text[:200].strip(),
+            "keywords": [product_name.lower(), "online store", "best quality", "fast delivery"],
+            "presentation_improvements": ["Add high-resolution product photography", "Highlight key customer benefits in description"],
             "is_mock": False
         }
 
     def generate_marketing_content(self, product_id: str, platform: str, tone: str) -> dict:
-        prompt = f"Create a short {tone} social media caption for a product on {platform}. Include 2 headlines, 2 campaign ideas, and 3 hashtags."
+        prompt = f"Create a short {tone} social media caption for product '{product_id}' on {platform}. Include 2 headlines, 2 campaign ideas, and 3 hashtags."
         raw_text = self._call_gemini(prompt)
         return {
-            "generated_copy": raw_text[:200],
-            "headlines": ["Vertex Headline 1", "Vertex Headline 2"],
-            "campaign_ideas": ["Vertex Idea 1", "Vertex Idea 2"],
-            "hashtags": ["#VertexAI", f"#{platform}"],
+            "generated_copy": raw_text.strip(),
+            "headlines": [f"Featured Drop: {product_id}", f"Top pick on {platform}"],
+            "campaign_ideas": [f"{platform} influencer showcase", "Interactive customer review contest"],
+            "hashtags": [f"#{platform}", "#DukaanBoost", f"#{tone.replace(' ', '')}"],
             "is_mock": False
         }
 
@@ -185,8 +215,8 @@ class VertexAIProvider(AIProvider):
         prompt = f"Business Context: {business_context}\nQuestion: {question}\nProvide actionable business growth advice and 3 strategies."
         raw_text = self._call_gemini(prompt)
         return {
-            "advice": raw_text[:300],
-            "strategies": ["Vertex Strategy 1", "Vertex Strategy 2", "Vertex Strategy 3"],
+            "advice": raw_text.strip(),
+            "strategies": ["Expand social commerce channels", "Launch customer loyalty & referral program", "Optimize product margins and bundle offerings"],
             "is_mock": False
         }
 
@@ -194,8 +224,9 @@ def get_ai_provider() -> AIProvider:
     provider_type = os.getenv("AI_PROVIDER", "mock")
     if provider_type.lower() == "vertex":
         project = os.getenv("GOOGLE_CLOUD_PROJECT")
-        location = os.getenv("GOOGLE_CLOUD_LOCATION")
-        if not project or not location:
-            raise ValueError("Vertex AI mode enabled but missing GOOGLE_CLOUD_PROJECT or GOOGLE_CLOUD_LOCATION credentials.")
+        # Separate Vertex AI endpoint location (global) from Cloud Run hosting region (asia-south1)
+        location = os.getenv("VERTEX_AI_LOCATION") or os.getenv("GOOGLE_CLOUD_LOCATION") or "global"
+        if not project:
+            raise ValueError("Vertex AI mode enabled but missing GOOGLE_CLOUD_PROJECT.")
         return VertexAIProvider(project=project, location=location)
     return MockAIProvider()

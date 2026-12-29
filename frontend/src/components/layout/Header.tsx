@@ -190,9 +190,7 @@ export function Header({
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <Badge variant="sample" className="hidden md:inline-flex">
-          Demo Mode
-        </Badge>
+
 
         <ThemeToggle theme={theme} onToggle={onToggleTheme} />
 

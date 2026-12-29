@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState, useEffect } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles } from 'lucide-react';
@@ -7,7 +8,7 @@ export function AIStatusBadge() {
   const [status, setStatus] = useState<{ provider: string; vertex_configured: boolean } | null>(null);
 
   useEffect(() => {
-    fetch(`${env.apiBaseUrl}/api/ai/status`)
+    apiFetch(`${env.apiBaseUrl}/api/ai/status`)
       .then(res => res.json())
       .then(data => setStatus(data.data))
       .catch(console.error);

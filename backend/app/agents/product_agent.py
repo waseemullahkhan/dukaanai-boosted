@@ -18,7 +18,7 @@ class ProductAgent(BaseAgent):
         products = tools.get_products()
         
         prompt = f"Analyze the following products and provide a brief summary of strengths, weaknesses, and SEO suggestions. Products: {products}"
-        ai_response = self._call_ai(prompt)
+        ai_response = await self._call_ai_async(prompt)
         
         return AgentResponse(
             success=True,

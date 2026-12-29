@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,7 +35,7 @@ export function MarketResearchPage() {
     setResult(null);
 
     try {
-      const response = await fetch(`${env.apiBaseUrl}/ai/market-research`, {
+      const response = await apiFetch(`${env.apiBaseUrl}/api/ai/market-research`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query }),

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { 
@@ -35,7 +36,7 @@ export function BusinessAnalyticsPage() {
   const fetchAnalytics = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${env.apiBaseUrl}/api/analytics/overview?period=${period}`);
+      const res = await apiFetch(`${env.apiBaseUrl}/api/analytics/overview?period=${period}`);
       const result = await res.json();
       setData(result.data || result);
     } catch (error) {

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +29,7 @@ export function CustomerEngagementPage() {
   const fetchCustomers = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${env.apiBaseUrl}/api/customers/segments`);
+      const res = await apiFetch(`${env.apiBaseUrl}/api/customers/segments`);
       const data = await res.json();
       setCustomers(data.data || []);
     } catch (error) {
@@ -41,7 +42,7 @@ export function CustomerEngagementPage() {
   const generateStrategy = async () => {
     try {
       setLoadingAi(true);
-      const res = await fetch(`${env.apiBaseUrl}/api/agents/task`, {
+      const res = await apiFetch(`${env.apiBaseUrl}/api/agents/task`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: "Generate a customer engagement strategy analyzing our current segments." })
@@ -54,7 +55,7 @@ export function CustomerEngagementPage() {
       let attempts = 0;
       const interval = setInterval(async () => {
         attempts++;
-        const statusRes = await fetch(`${env.apiBaseUrl}/api/agents/task/${taskId}`);
+        const statusRes = await apiFetch(`${env.apiBaseUrl}/api/agents/task/${taskId}`);
         const statusData = await statusRes.json();
         if (statusData.data.status === 'completed') {
           clearInterval(interval);

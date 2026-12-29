@@ -1,3 +1,4 @@
+import asyncio
 from abc import ABC, abstractmethod
 from typing import Dict, Any
 import logging
@@ -29,5 +30,9 @@ class BaseAgent(ABC):
         pass
 
     def _call_ai(self, prompt: str) -> str:
-        """Helper to invoke the LLM using the provided AI Provider."""
+        """Helper to invoke the LLM synchronously."""
         return self.ai_provider.generate_text(prompt)
+
+    async def _call_ai_async(self, prompt: str) -> str:
+        """Helper to invoke the LLM asynchronously in a worker thread without blocking the event loop."""
+        return await asyncio.to_thread(self.ai_provider.generate_text, prompt)

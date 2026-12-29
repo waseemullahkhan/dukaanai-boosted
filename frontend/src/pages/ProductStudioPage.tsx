@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -43,7 +44,7 @@ export function ProductStudioPage() {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const res = await fetch(`${env.apiBaseUrl}/api/products?limit=50`);
+      const res = await apiFetch(`${env.apiBaseUrl}/api/products?limit=50`);
       const data = await res.json();
       setProducts(data.data?.items || []);
     } catch (error) {
@@ -56,7 +57,7 @@ export function ProductStudioPage() {
   const handleDelete = async (id: string) => {
     if (!window.confirm('Are you sure you want to delete this product?')) return;
     try {
-      await fetch(`${env.apiBaseUrl}/api/products/${id}`, { method: 'DELETE' });
+      await apiFetch(`${env.apiBaseUrl}/api/products/${id}`, { method: 'DELETE' });
       fetchProducts();
     } catch (error) {
       console.error('Failed to delete', error);
@@ -70,7 +71,7 @@ export function ProductStudioPage() {
         : `${env.apiBaseUrl}/api/products`;
       const method = editingId ? 'PUT' : 'POST';
       
-      await fetch(url, {
+      await apiFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editForm),
@@ -104,7 +105,7 @@ export function ProductStudioPage() {
   const generateAI = async () => {
     try {
       setAiLoading(true);
-      const res = await fetch(`${env.apiBaseUrl}/api/ai/product-description`, {
+      const res = await apiFetch(`${env.apiBaseUrl}/api/ai/product-description`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

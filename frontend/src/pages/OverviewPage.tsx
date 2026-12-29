@@ -43,7 +43,7 @@ export function OverviewPage() {
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            {profile?.business_name ?? 'CraftLoom Studio (Demo Store)'} — Your AI Growth Team for Smarter Business.
+            {profile?.business_name ?? 'Your Store'} — Your AI Growth Team for Smarter Business.
           </p>
         </div>
 

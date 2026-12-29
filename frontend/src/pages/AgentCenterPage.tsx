@@ -1,3 +1,4 @@
+import { apiFetch } from '@/services/apiFetch';
 import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -17,7 +18,7 @@ export default function AgentCenterPage() {
     setLoading(true);
     try {
       const token = await getAuth().currentUser?.getIdToken();
-      const res = await fetch(`${env.apiBaseUrl}/api/agents/task/${taskId}`, {
+      const res = await apiFetch(`${env.apiBaseUrl}/api/agents/task/${taskId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'X-Business-ID': membership.business_id,
