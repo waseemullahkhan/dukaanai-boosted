@@ -1,0 +1,35 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python virtual environment
+.venv/
+env/
+venv/
+
+# Cache and compiled files
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# SQLite Databases and Backups
+data/
+*.db
+*.db.bak
+*.sqlite
+*.sqlite3
+
+# Local development files and scripts
+tests/
+scripts/
+.coverage
+htmlcov/
+pytest.ini
+
+# Git
+.git/
+.gitignore

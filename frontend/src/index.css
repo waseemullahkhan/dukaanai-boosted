@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Soft neutral gray background, clean white cards, dark charcoal text */
+    --background: 228 33% 97%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    /* Primary: Deep Indigo */
+    --primary: 243 58% 42%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 226 36% 94%;
+    --secondary-foreground: 222 47% 14%;
+
+    --muted: 225 27% 93%;
+    --muted-foreground: 215 16% 42%;
+
+    /* Accent: Vibrant Violet */
+    --accent: 262 83% 58%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 20% 89%;
+    --input: 220 20% 86%;
+    --ring: 243 58% 48%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 228 32% 8%;
+    --foreground: 220 25% 94%;
+
+    --card: 228 28% 12%;
+    --card-foreground: 220 25% 94%;
+
+    --popover: 228 28% 12%;
+    --popover-foreground: 220 25% 94%;
+
+    --primary: 243 75% 65%;
+    --primary-foreground: 228 35% 9%;
+
+    --secondary: 228 24% 17%;
+    --secondary-foreground: 220 25% 92%;
+
+    --muted: 228 24% 16%;
+    --muted-foreground: 215 18% 66%;
+
+    --accent: 262 83% 68%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 68% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 228 20% 21%;
+    --input: 228 20% 23%;
+    --ring: 243 75% 65%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+/* Subtle custom scrollbars for sidebar and data tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.4);
+}
